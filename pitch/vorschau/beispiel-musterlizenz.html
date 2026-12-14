@@ -346,6 +346,17 @@ body.schema-dunkel::selection, body.schema-dunkel *::selection {
   background-size: cover; background-position: center;
   will-change: transform;
 }
+
+/* Langsame Kamerafahrt ueber das Standbild. Ein Atemzug hin und zurueck,
+   32 Sekunden je Richtung - langsam genug, dass man die Bewegung eher
+   spuert als sieht. Laeuft ueber scale und translate als eigene
+   Eigenschaften, nicht ueber transform: so arbeitet die Parallaxe
+   daneben weiter, der Browser verrechnet beides miteinander. */
+.hero__bild { animation: kamerafahrt 32s ease-in-out infinite alternate; }
+@keyframes kamerafahrt {
+  from { scale: 1;     translate: 0 0; }
+  to   { scale: 1.085; translate: -2.2% -1.4%; }
+}
 .hero__video {
   position: absolute; inset: 0; z-index: -2;
   width: 100%; height: 100%; object-fit: cover;
@@ -1130,10 +1141,18 @@ th {
   @keyframes auftauchen-seite { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
   @keyframes auftauchen-zoom  { from { opacity: 0; transform: scale(.95); }        to { opacity: 1; transform: none; } }
 
-  .hero__bild, .band__bild, .kapitel__bild {
+  .band__bild, .kapitel__bild {
     animation: schweben linear both;
     animation-timeline: view();
     animation-range: cover 0% cover 100%;
+  }
+  /* Zwei Animationen nebeneinander, jede an ihrer eigenen Zeitleiste:
+     die Parallaxe am Scroll, die Kamerafahrt an der Uhr. */
+  .hero__bild {
+    animation: schweben linear both,
+               kamerafahrt 32s ease-in-out infinite alternate;
+    animation-timeline: view(), auto;
+    animation-range: cover 0% cover 100%, normal;
   }
   @keyframes schweben {
     from { transform: translate3d(0, -7%, 0); }
@@ -1310,13 +1329,16 @@ th {
     transition-duration: .001ms !important;
   }
   [data-auftritt] { opacity: 1 !important; transform: none !important; }
-  .hero__bild, .band__bild, .kapitel__bild { transform: none !important; }
+  .hero__bild, .band__bild, .kapitel__bild {
+    transform: none !important; scale: none !important; translate: none !important;
+  }
   @supports (animation-timeline: view()) {
     [data-auftritt], .hero__bild, .band__bild, .kapitel__bild,
     .bild img, .galerie img, .karte__bild img, .bildwand__bild img,
     .kennzahl__wert, .zitat__text, .kapitel__script {
       animation: none !important; opacity: 1 !important;
-      transform: none !important; clip-path: none !important;
+      transform: none !important; scale: none !important;
+      translate: none !important; clip-path: none !important;
     }
     .fortschritt { animation: none !important; width: 0; }
     .quer__buehne { height: auto !important; }
