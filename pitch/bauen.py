@@ -1141,6 +1141,7 @@ def seite_bauen(felder, koerper, vorlage_html, sprungmarken=()):
     titel   = felder.get("titel", "%s — %s" % (projekt, kunde) if kunde else projekt)
     akzent  = felder.get("akzent", "").strip()
     herobild = felder.get("hero-bild", felder.get("herobild", "")).strip()
+    herovideo = felder.get("hero-video", "").strip()
     entwurf  = felder.get("status", "").strip().lower() in ("entwurf", "draft")
 
     # Absender der Seite. Voreinstellung ist CGT; ein Projekt, das im Namen
@@ -1171,7 +1172,28 @@ def seite_bauen(felder, koerper, vorlage_html, sprungmarken=()):
     # Beschnitt. Beispiel:  hero-position: 20% center
     hero_pos = felder.get("hero-position", "").strip()
     hero_bild_html = ""
-    if herobild:
+    if herovideo:
+        # Video im Hero. Das Standbild bleibt als Poster stehen - es ist sofort
+        # da, waehrend das Video laedt, und es ist das, was jemand sieht, der
+        # "Bewegung reduzieren" eingestellt hat oder kein Video abspielen kann.
+        standbild = ""
+        if herobild:
+            standbild = (
+                '<div class="hero__bild" style="background-image:url(\'%s\')%s">'
+                "</div>"
+                % (sicher(herobild),
+                   (";background-position:%s" % sicher(hero_pos)) if hero_pos else "")
+            )
+        hero_bild_html = (
+            '%s<video class="hero__video" autoplay muted loop playsinline '
+            'preload="metadata"%s>'
+            '<source src="%s" type="video/mp4">'
+            "</video>"
+            % (standbild,
+               (' poster="%s"' % sicher(herobild)) if herobild else "",
+               sicher(herovideo))
+        )
+    elif herobild:
         hero_bild_html = (
             '<div class="hero__bild" data-parallax="0.22" '
             'style="background-image:url(\'%s\')%s"></div>'
@@ -1445,7 +1467,7 @@ def bilder_pruefen(projektordner, felder, roh):
     """Warnt, wenn eine Bilddatei referenziert wird, die es nicht gibt."""
     verwiesen = set(re.findall(r"!\[[^\]]*\]\(([^)]+)\)", roh))
     verwiesen |= set(re.findall(r"^\s*bild:\s*(.+)$", roh, re.I | re.M))
-    for schluessel in ("hero-bild", "herobild", "marken-logo", "partner-logo"):
+    for schluessel in ("hero-bild", "herobild", "hero-video", "marken-logo", "partner-logo"):
         if felder.get(schluessel):
             verwiesen.add(felder[schluessel])
     for block in re.findall(r":::\s*(?:parallax|band)\s+(\S+)", roh):
