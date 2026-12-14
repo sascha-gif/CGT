@@ -233,6 +233,20 @@ Mit "bild:" steht das Bild rechts daneben, ohne steht der Text allein.
 :::
 ```
 
+**Video im Kopf** — neben `hero-bild:` darf `hero-video:` stehen. Dann
+läuft oben ein Video statt eines Standbilds:
+
+```
+hero-bild:   bilder/hero-titel.jpg
+hero-video:  bilder/hero.mp4
+```
+
+Das **Bild bleibt trotzdem stehen**: als Poster, solange das Video lädt, und
+als das, was jemand sieht, der „Bewegung reduzieren“ eingestellt hat. Also
+immer beides angeben. Das Video läuft stumm, in Schleife, ohne Bedienelemente
+— Ton geht nicht, Browser spielen Videos mit Ton nicht von selbst ab. MP4 mit
+H.264, unter 5 MB.
+
 **Video** — Datei nach `bilder/` legen, Pfad angeben:
 ```
 ::: video bilder/trailer.mp4
